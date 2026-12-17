@@ -1,0 +1,1045 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <title>Para ti 🩶</title>
+  <style>
+    /* =====================================================================
+       RESET Y ESTILOS BASE (Sin dependencias externas)
+       ===================================================================== */
+    *, *::before, *::after {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    html, body {
+      width: 100%;
+      min-height: 100vh;
+      overflow-x: hidden;
+      font-family: Georgia, 'Times New Roman', serif;
+      color: #3c181a;
+      background-color: #fdf8f2;
+      transition: background-color 0.45s ease;
+    }
+
+    /* Bordes de cuadros rojos y blancos (Gingham) en todo el fondo */
+    body.theme-gingham {
+      background-color: #fdf8f2;
+      background-image:
+        repeating-linear-gradient(
+          90deg,
+          rgba(198, 40, 40, 0.32) 0px,
+          rgba(198, 40, 40, 0.32) 16px,
+          transparent 16px,
+          transparent 32px
+        ),
+        repeating-linear-gradient(
+          0deg,
+          rgba(198, 40, 40, 0.32) 0px,
+          rgba(198, 40, 40, 0.32) 16px,
+          transparent 16px,
+          transparent 32px
+        );
+    }
+
+    /* Fondo borgoña oscuro para la tercera pantalla */
+    body.theme-burgundy {
+      background-color: #4d0e14;
+      background-image: radial-gradient(circle at 30% 18%, #6d161e 0%, #4d0e14 58%, #32070b 100%);
+    }
+
+    /* =====================================================================
+       PANTALLAS Y TRANSICIONES SUAVES
+       ===================================================================== */
+    .screen {
+      position: relative;
+      width: 100%;
+      min-height: 100vh;
+      display: none;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 16px 14px;
+      opacity: 0;
+      transform: translateY(10px);
+      transition: opacity 0.4s ease, transform 0.4s ease;
+    }
+
+    .screen.active {
+      display: flex;
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    /* Hoja central crema estilo scrapbook que deja ver los bordes gingham */
+    .scrapbook-sheet {
+      position: relative;
+      width: 100%;
+      max-width: 416px;
+      min-height: calc(100vh - 32px);
+      background-color: #fdf8f2;
+      border-radius: 18px;
+      padding: 18px 18px 26px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: space-between;
+      box-shadow: 0 14px 36px rgba(77, 14, 20, 0.18);
+      border: 1.5px solid rgba(198, 40, 40, 0.18);
+      overflow: hidden;
+    }
+
+    /* Portada inspirada en la referencia: marco gingham y papel crema */
+    #screen-1 {
+      padding: 0;
+      min-height: 100vh;
+    }
+
+    #screen-1 .scrapbook-sheet {
+      width: 82%;
+      max-width: none;
+      min-height: 100vh;
+      margin: 0 auto;
+      padding: 18px 10px 24px;
+      border: none;
+      border-radius: 0;
+      box-shadow: none;
+      overflow: hidden;
+      background-color: #fdf8ee;
+      position: relative;
+    }
+
+    #screen-1 .scrapbook-sheet::before,
+    #screen-1 .scrapbook-sheet::after {
+      position: absolute;
+      z-index: 0;
+      color: #a91f25;
+      font-family: Georgia, serif;
+      line-height: 1;
+      pointer-events: none;
+      text-shadow: 1px 2px 0 rgba(91, 15, 18, 0.12);
+    }
+
+    #screen-1 .scrapbook-sheet::before {
+      content: "♥";
+      top: 18px;
+      left: -9px;
+      font-size: clamp(42px, 12vw, 66px);
+      transform: rotate(-18deg);
+    }
+
+    #screen-1 .scrapbook-sheet::after {
+      content: "♥  ♥";
+      right: -5px;
+      bottom: 22px;
+      font-size: clamp(28px, 8vw, 46px);
+      transform: rotate(12deg);
+      letter-spacing: -8px;
+    }
+
+    #screen-1 .snoopy-header-scene,
+    #screen-1 .center-envelope-group {
+      position: relative;
+      z-index: 1;
+    }
+
+    #screen-1 .snoopy-svg-scene {
+      max-width: 100%;
+      max-height: 220px;
+    }
+
+    #screen-1 .main-title {
+      font-size: clamp(38px, 11vw, 46px);
+    }
+
+    #screen-1 .envelope-box {
+      width: min(280px, 78vw);
+    }
+
+    /* =====================================================================
+       PANTALLA 1: SNOOPY + CORAZONES ROJOS + SOBRE ROJO CON CORAZÓN GRIS
+       ===================================================================== */
+    .snoopy-header-scene {
+      position: relative;
+      width: 100%;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .snoopy-custom-img {
+      width: 100%;
+      max-width: 310px;
+      max-height: 215px;
+      object-fit: contain;
+      border-radius: 12px;
+      display: none;
+    }
+
+    /* Ilustración SVG inspirada en Snoopy sosteniendo carta y corazones rojos oscuros */
+    .snoopy-svg-scene {
+      width: 100%;
+      max-width: 320px;
+      height: auto;
+      display: block;
+    }
+
+    .center-envelope-group {
+      width: 100%;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 18px;
+      margin: 8px 0 6px;
+    }
+
+    .eyebrow {
+      font-family: system-ui, -apple-system, 'Segoe UI', sans-serif;
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: 0.24em;
+      text-transform: uppercase;
+      color: #c62828;
+      text-align: center;
+    }
+
+    .main-title {
+      font-family: 'Brush Script MT', 'Segoe Script', Georgia, cursive;
+      font-size: 46px;
+      font-weight: 400;
+      line-height: 1.05;
+      color: #7b1414;
+      text-align: center;
+      margin-top: 3px;
+    }
+
+    .envelope-btn {
+      background: none;
+      border: none;
+      cursor: pointer;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 12px;
+      padding: 6px;
+      outline: none;
+      transition: transform 0.25s ease;
+    }
+
+    .envelope-btn:hover {
+      transform: translateY(-4px) scale(1.02);
+    }
+
+    .envelope-btn:active {
+      transform: scale(0.97);
+    }
+
+    .envelope-box {
+      position: relative;
+      width: 280px;
+      height: 182px;
+      background-color: #a61e1e;
+      border-radius: 8px 8px 14px 14px;
+      box-shadow: 0 18px 34px rgba(77, 14, 20, 0.28);
+      perspective: 900px;
+    }
+
+    .envelope-inner-card {
+      position: absolute;
+      left: 16px;
+      right: 16px;
+      top: 14px;
+      bottom: 14px;
+      background-color: #fffdf8;
+      border-radius: 6px;
+      border: 1px solid #e6d4cf;
+      z-index: 1;
+      transition: transform 0.55s cubic-bezier(0.22, 1, 0.36, 1);
+      display: flex;
+      align-items: flex-start;
+      justify-content: center;
+      padding-top: 16px;
+      font-family: 'Brush Script MT', Georgia, cursive;
+      font-size: 22px;
+      color: #7b1414;
+    }
+
+    .envelope-pocket {
+      position: absolute;
+      bottom: 0;
+      left: 0;
+      width: 0;
+      height: 0;
+      border-left: 140px solid #b52222;
+      border-right: 140px solid #b52222;
+      border-bottom: 91px solid #961b1b;
+      border-top: 91px solid transparent;
+      border-radius: 0 0 14px 14px;
+      z-index: 2;
+    }
+
+    .envelope-flap {
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: 0;
+      height: 0;
+      border-left: 140px solid transparent;
+      border-right: 140px solid transparent;
+      border-top: 106px solid #c62828;
+      transform-origin: top center;
+      transition: transform 0.5s cubic-bezier(0.4, 0, 0.2, 1);
+      z-index: 4;
+      filter: drop-shadow(0 4px 5px rgba(55, 8, 8, 0.26));
+    }
+
+    /* Únicamente un pequeño corazón gris en el centro de la solapa */
+    .gray-heart-seal {
+      position: absolute;
+      top: 84px;
+      left: 50%;
+      transform: translateX(-50%);
+      z-index: 5;
+      font-size: 22px;
+      line-height: 1;
+      pointer-events: none;
+      filter: drop-shadow(0 2px 3px rgba(0, 0, 0, 0.22));
+      transition: opacity 0.25s ease, transform 0.35s ease;
+    }
+
+    .envelope-box.opening .envelope-flap {
+      transform: rotateX(180deg);
+      z-index: 0;
+    }
+
+    .envelope-box.opening .gray-heart-seal {
+      opacity: 0;
+      transform: translateX(-50%) scale(0.6);
+    }
+
+    .envelope-box.opening .envelope-inner-card {
+      transform: translateY(-48px);
+    }
+
+    .tap-hint {
+      font-family: system-ui, -apple-system, 'Segoe UI', sans-serif;
+      font-size: 13px;
+      font-weight: 500;
+      color: #8c2323;
+      border-bottom: 1px dashed rgba(198, 40, 40, 0.45);
+      padding-bottom: 2px;
+    }
+
+    /* =====================================================================
+       PANTALLA 2: POLAROID INCLINADA + REPRODUCTOR "para ti"
+       ===================================================================== */
+    .screen2-top {
+      width: 100%;
+      display: flex;
+      justify-content: flex-start;
+      align-items: center;
+      margin-bottom: 4px;
+    }
+
+    .btn-ghost {
+      font-family: system-ui, -apple-system, 'Segoe UI', sans-serif;
+      font-size: 12px;
+      font-weight: 600;
+      color: #8c1d1d;
+      background-color: #f9ebe7;
+      border: 1px solid #e4c1bc;
+      padding: 8px 14px;
+      border-radius: 999px;
+      cursor: pointer;
+      transition: background-color 0.2s ease, transform 0.15s ease;
+    }
+
+    .btn-ghost:active {
+      transform: scale(0.95);
+    }
+
+    .polaroid {
+      position: relative;
+      width: 100%;
+      max-width: 294px;
+      background-color: #fffdf9;
+      padding: 12px 12px 16px;
+      border-radius: 6px;
+      transform: rotate(-1.8deg);
+      box-shadow: 0 14px 30px rgba(77, 14, 20, 0.16), 0 0 0 1px rgba(198, 40, 40, 0.14);
+      margin-top: 8px;
+      transition: transform 0.3s ease;
+    }
+
+    .polaroid:hover {
+      transform: rotate(0deg);
+    }
+
+    .washi-tape {
+      position: absolute;
+      top: -12px;
+      left: 50%;
+      transform: translateX(-50%) rotate(2deg);
+      width: 96px;
+      height: 24px;
+      background-color: rgba(253, 248, 242, 0.94);
+      background-image:
+        repeating-linear-gradient(90deg, rgba(198, 40, 40, 0.55) 0 6px, transparent 6px 12px),
+        repeating-linear-gradient(0deg, rgba(198, 40, 40, 0.55) 0 6px, transparent 6px 12px);
+      border-left: 1px dashed rgba(140, 29, 29, 0.38);
+      border-right: 1px dashed rgba(140, 29, 29, 0.38);
+      box-shadow: 0 2px 5px rgba(0, 0, 0, 0.12);
+      z-index: 4;
+    }
+
+    .photo-frame {
+      width: 100%;
+      aspect-ratio: 4 / 5;
+      background-color: #f6ebe6;
+      border: 1px solid #e7d4ce;
+      border-radius: 4px;
+      overflow: hidden;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+    }
+
+    .photo-frame img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: none;
+    }
+
+    .photo-placeholder {
+      text-align: center;
+      padding: 20px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 8px;
+      color: #8c2323;
+    }
+
+    .photo-placeholder .icon {
+      font-size: 32px;
+    }
+
+    .photo-placeholder .label-big {
+      font-family: 'Brush Script MT', 'Segoe Script', cursive;
+      font-size: 28px;
+      color: #7b1414;
+    }
+
+    .photo-placeholder .label-small {
+      font-family: system-ui, -apple-system, 'Segoe UI', sans-serif;
+      font-size: 12px;
+      color: #7c5656;
+    }
+
+    .polaroid-caption-bar {
+      margin-top: 12px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .polaroid-caption {
+      font-family: 'Brush Script MT', 'Segoe Script', cursive;
+      font-size: 28px;
+      color: #7b1414;
+    }
+
+    /* Reproductor minimalista titulado únicamente "para ti" */
+    .music-card {
+      width: 100%;
+      max-width: 294px;
+      background-color: #fffaf5;
+      border: 1px solid #e5c3be;
+      border-radius: 16px;
+      padding: 12px 14px;
+      box-shadow: 0 10px 22px rgba(77, 14, 20, 0.10);
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      margin-top: 14px;
+    }
+
+    .music-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .music-info-wrap {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      flex: 1;
+      min-width: 0;
+    }
+
+    .play-btn {
+      width: 42px;
+      height: 42px;
+      border-radius: 50%;
+      border: none;
+      background: linear-gradient(135deg, #c62828 0%, #8c1717 100%);
+      color: #fff;
+      font-size: 15px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      flex-shrink: 0;
+      box-shadow: 0 4px 10px rgba(140, 23, 23, 0.28);
+    }
+
+    .play-btn:active {
+      transform: scale(0.94);
+    }
+
+    .music-title {
+      font-family: 'Brush Script MT', 'Segoe Script', cursive;
+      font-size: 28px;
+      color: #7b1414;
+      line-height: 1;
+    }
+
+    .music-status {
+      font-family: system-ui, -apple-system, 'Segoe UI', sans-serif;
+      font-size: 11px;
+      color: #825e5e;
+      margin-top: 3px;
+    }
+
+    .progress-wrap {
+      width: 100%;
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+
+    .progress-bar {
+      width: 100%;
+      height: 5px;
+      background-color: #f0dad5;
+      border-radius: 999px;
+      overflow: hidden;
+      cursor: pointer;
+    }
+
+    .progress-fill {
+      width: 0%;
+      height: 100%;
+      background: linear-gradient(90deg, #c62828, #8c1717);
+      border-radius: 999px;
+      transition: width 0.15s linear;
+    }
+
+    .progress-times {
+      display: flex;
+      justify-content: space-between;
+      font-family: system-ui, -apple-system, 'Segoe UI', sans-serif;
+      font-size: 10px;
+      color: #936b6b;
+    }
+
+    .music-upload-row {
+      border-top: 1px solid #f0deda;
+      padding-top: 8px;
+      display: flex;
+      justify-content: flex-end;
+    }
+
+    .btn-upload-audio {
+      font-family: system-ui, -apple-system, 'Segoe UI', sans-serif;
+      font-size: 11px;
+      font-weight: 600;
+      color: #c62828;
+      cursor: pointer;
+    }
+
+    .btn-primary {
+      width: 100%;
+      max-width: 294px;
+      margin-top: 16px;
+      border: none;
+      border-radius: 999px;
+      padding: 13px 20px;
+      background: linear-gradient(90deg, #b52222 0%, #7b1414 100%);
+      color: #fdf8f2;
+      font-family: Georgia, serif;
+      font-size: 16px;
+      font-weight: 600;
+      cursor: pointer;
+      box-shadow: 0 10px 20px rgba(77, 14, 20, 0.26);
+      transition: transform 0.15s ease;
+    }
+
+    .btn-primary:active {
+      transform: scale(0.97);
+    }
+
+    /* =====================================================================
+       PANTALLA 3: CARTA PERGAMINO CREMA CON BORDES BORGOÑA Y HUELLA DIGITAL
+       ===================================================================== */
+    .parchment {
+      position: relative;
+      width: 100%;
+      max-width: 420px;
+      background-color: #f5ecd7;
+      background-image:
+        radial-gradient(rgba(110, 74, 48, 0.08) 1px, transparent 1px),
+        linear-gradient(180deg, rgba(255, 251, 240, 0.78) 0%, rgba(235, 222, 194, 0.88) 100%);
+      background-size: 16px 16px, 100% 100%;
+      padding: 36px 24px 28px;
+      /* Bordes irregulares tipo papel rasgado */
+      border-radius: 22px 7px 24px 9px / 9px 20px 8px 24px;
+      box-shadow:
+        inset 0 0 28px rgba(77, 14, 20, 0.26),
+        0 0 0 6px rgba(154, 106, 102, 0.36),
+        0 0 0 14px rgba(77, 14, 20, 0.48),
+        0 24px 44px rgba(20, 3, 5, 0.58);
+      overflow: hidden;
+    }
+
+    .fingerprint-heart {
+      position: absolute;
+      top: 14px;
+      right: 14px;
+      width: 64px;
+      height: 64px;
+      pointer-events: none;
+    }
+
+    .letter-heading {
+      font-family: 'Brush Script MT', 'Segoe Script', cursive;
+      font-size: 40px;
+      font-weight: 400;
+      color: #6b1118;
+      margin-bottom: 18px;
+      padding-right: 58px;
+      line-height: 1.1;
+    }
+
+    .letter-text {
+      font-family: Georgia, 'Times New Roman', serif;
+      font-size: 17px;
+      line-height: 1.85;
+      font-style: italic;
+      color: #3c181a;
+      position: relative;
+      z-index: 2;
+    }
+
+    .letter-sign {
+      margin-top: 26px;
+      padding-top: 14px;
+      border-top: 1px solid rgba(77, 14, 20, 0.22);
+      text-align: right;
+      font-family: 'Brush Script MT', 'Segoe Script', cursive;
+      font-size: 30px;
+      color: #6b1118;
+    }
+
+    .letter-sign .emoji {
+      font-family: 'Segoe UI Emoji', 'Apple Color Emoji', sans-serif;
+      font-style: normal;
+      font-size: 22px;
+    }
+
+    .screen3-actions {
+      width: 100%;
+      max-width: 420px;
+      margin-top: 26px;
+      display: flex;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+
+    .btn-parchment {
+      flex: 1 1 140px;
+      padding: 12px 16px;
+      border-radius: 999px;
+      border: none;
+      background-color: #f5ecd7;
+      color: #4d0e14;
+      font-family: system-ui, -apple-system, 'Segoe UI', sans-serif;
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+      box-shadow: 0 6px 14px rgba(0, 0, 0, 0.24);
+    }
+
+    .btn-outline-light {
+      flex: 1 1 140px;
+      padding: 12px 16px;
+      border-radius: 999px;
+      border: 1px solid rgba(245, 236, 215, 0.65);
+      background-color: transparent;
+      color: #f5ecd7;
+      font-family: system-ui, -apple-system, 'Segoe UI', sans-serif;
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .hidden-input {
+      display: none;
+    }
+  </style>
+</head>
+<body class="theme-gingham">
+
+  <!-- ===================================================================
+       PANTALLA 1: SNOOPY + CORAZONES ROJOS + SOBRE ROJO CON CORAZÓN GRIS
+       =================================================================== -->
+  <section id="screen-1" class="screen active">
+    <div class="scrapbook-sheet">
+
+      <!-- Snoopy sosteniendo una carta de amor y corazones rojos oscuros -->
+      <div class="snoopy-header-scene">
+        <img id="snoopy-img" class="snoopy-custom-img" src="snoopy.jpg" alt="Snoopy sosteniendo una carta de amor">
+
+        <svg id="snoopy-svg" class="snoopy-svg-scene" viewBox="0 0 320 185" xmlns="http://www.w3.org/2000/svg" aria-label="Snoopy sosteniendo una carta de amor">
+          <!-- Corazones rojos oscuros con textura de trazo -->
+          <path d="M52 30 C44 16, 20 18, 18 36 C16 54, 42 68, 54 78 C66 68, 86 50, 82 32 C78 16, 58 18, 52 30 Z" fill="#8f1919"/>
+          <path d="M26 36 C36 30, 56 26, 72 34 M22 48 C40 42, 62 38, 76 46 M32 60 C46 54, 58 50, 68 56" stroke="#a62424" stroke-width="2.5" stroke-linecap="round" fill="none"/>
+
+          <path d="M56 106 C50 96, 34 98, 32 110 C30 122, 48 132, 56 140 C64 132, 78 120, 76 108 C74 96, 60 98, 56 106 Z" fill="#8f1919"/>
+          <path d="M38 112 C48 106, 62 104, 70 110 M38 122 C50 118, 60 116, 68 120" stroke="#a62424" stroke-width="2" stroke-linecap="round" fill="none"/>
+
+          <path d="M188 128 C182 118, 166 120, 164 132 C162 144, 180 154, 188 162 C196 154, 210 142, 208 130 C206 118, 192 120, 188 128 Z" fill="#8f1919"/>
+          <path d="M170 134 C180 128, 194 126, 202 132 M170 144 C182 140, 192 138, 200 142" stroke="#a62424" stroke-width="2" stroke-linecap="round" fill="none"/>
+
+          <!-- Cuerpo y patas de Snoopy -->
+          <path d="M164 114 C188 104, 224 102, 248 110 C258 114, 260 124, 250 130 C238 136, 222 134, 214 128 C218 138, 212 148, 198 148 C186 148, 184 136, 192 128 C178 130, 166 126, 164 114 Z" fill="#ffffff" stroke="#181515" stroke-width="4.2" stroke-linejoin="round"/>
+
+          <!-- Brazo extendido hacia la carta -->
+          <path d="M168 106 C188 94, 208 86, 224 84 C232 83, 235 90, 226 96 C214 103, 196 110, 178 116" fill="#ffffff" stroke="#181515" stroke-width="4.2" stroke-linecap="round" stroke-linejoin="round"/>
+
+          <!-- Collar negro -->
+          <path d="M164 104 C168 112, 168 120, 163 126" fill="none" stroke="#181515" stroke-width="6.5" stroke-linecap="round"/>
+
+          <!-- Cabeza de Snoopy -->
+          <path d="M168 104 C156 122, 134 146, 122 152 C110 156, 102 146, 108 134 C114 122, 120 112, 114 104 C98 94, 88 76, 92 56 C96 34, 118 20, 142 22 C164 24, 180 42, 178 66 C176 80, 172 92, 168 104 Z" fill="#ffffff" stroke="#181515" stroke-width="4.4" stroke-linejoin="round"/>
+
+          <!-- Oreja negra de Snoopy -->
+          <path d="M126 32 C110 44, 106 70, 116 88 C124 100, 142 98, 148 82 C154 64, 148 38, 136 32 Z" fill="#181515"/>
+
+          <!-- Ojo cerrado tierno -->
+          <path d="M142 52 C148 48, 154 48, 158 52" fill="none" stroke="#181515" stroke-width="3.2" stroke-linecap="round"/>
+
+          <!-- Nariz negra -->
+          <ellipse cx="106" cy="146" rx="9" ry="7" fill="#181515"/>
+
+          <!-- Sobre de carta en mano con corazón rojo -->
+          <g transform="translate(220, 12) rotate(24)">
+            <rect x="4" y="8" width="66" height="46" rx="5" fill="#fdf6e6" stroke="#181515" stroke-width="4"/>
+            <path d="M7 11 L37 35 L67 11" fill="none" stroke="#181515" stroke-width="3.4" stroke-linejoin="round"/>
+            <path d="M37 26 C34 21, 27 21, 25 26 C23 31, 31 37, 37 42 C43 37, 51 31, 49 26 C47 21, 40 21, 37 26 Z" fill="#c62828" stroke="#181515" stroke-width="1.8"/>
+          </g>
+        </svg>
+      </div>
+
+      <!-- Centro: título y sobre rojo sellado únicamente con el corazón gris -->
+      <div class="center-envelope-group">
+        <div>
+          <p class="eyebrow">Con todo mi amor</p>
+          <h1 class="main-title">Para ti 🩶</h1>
+        </div>
+
+        <button type="button" class="envelope-btn" id="open-envelope-btn" aria-label="Toca la carta para abrirla">
+          <div class="envelope-box" id="envelope-box">
+            <div class="envelope-inner-card">Mi amor lindo...</div>
+            <div class="envelope-pocket"></div>
+            <div class="envelope-flap"></div>
+            <span class="gray-heart-seal">🩶</span>
+          </div>
+          <span class="tap-hint">Toca la carta para abrirla</span>
+        </button>
+      </div>
+
+      <div></div>
+    </div>
+  </section>
+
+  <!-- ===================================================================
+       PANTALLA 2: FOTO POLAROID + CANCIÓN "para ti"
+       =================================================================== -->
+  <section id="screen-2" class="screen">
+    <div class="scrapbook-sheet" style="justify-content: flex-start; padding-top: 18px;">
+
+      <div class="screen2-top">
+        <button type="button" class="btn-ghost" id="btn-back-1">← Volver</button>
+      </div>
+
+      <!-- Marco Polaroid limpio sin botón ni etiqueta de "cambiar foto" -->
+      <div class="polaroid">
+        <div class="washi-tape"></div>
+
+        <label for="photo-input" class="photo-frame" title="Toca para elegir nuestra foto">
+          <img id="photo-preview" src="nosotros.jpg" alt="Nuestra foto">
+          <div id="photo-placeholder" class="photo-placeholder">
+            <span class="icon">📷</span>
+            <span class="label-big">Nuestra foto</span>
+            <span class="label-small">Toca aquí para elegir una foto</span>
+          </div>
+        </label>
+
+        <div class="polaroid-caption-bar">
+          <span class="polaroid-caption">Tú y yo 🩶</span>
+        </div>
+        <input type="file" id="photo-input" class="hidden-input" accept="image/*">
+      </div>
+
+      <!-- Reproductor minimalista titulado únicamente "para ti" -->
+      <div class="music-card">
+        <div class="music-top">
+          <div class="music-info-wrap">
+            <button type="button" class="play-btn" id="play-pause-btn" aria-label="Reproducir o pausar música">▶</button>
+            <div>
+              <div class="music-title">para ti</div>
+              <div class="music-status" id="audio-status">Lista para escuchar 🩶</div>
+            </div>
+          </div>
+        </div>
+
+        <div class="progress-wrap">
+          <div class="progress-bar" id="progress-bar">
+            <div class="progress-fill" id="progress-fill"></div>
+          </div>
+          <div class="progress-times">
+            <span id="time-current">0:00</span>
+            <span id="time-total">0:00</span>
+          </div>
+        </div>
+
+        <audio id="audio-player" preload="metadata" src="cancion.mp3"></audio>
+
+        <div class="music-upload-row">
+          <label for="audio-input" class="btn-upload-audio" id="audio-btn-label">♪ Seleccionar audio</label>
+          <input type="file" id="audio-input" class="hidden-input" accept="audio/*">
+        </div>
+      </div>
+
+      <!-- Botón para pasar a la carta -->
+      <button type="button" class="btn-primary" id="btn-to-3">Leer mi carta</button>
+
+    </div>
+  </section>
+
+  <!-- ===================================================================
+       PANTALLA 3: PERGAMINO CON BORDES BORGOÑA Y HUELLA DIGITAL
+       =================================================================== -->
+  <section id="screen-3" class="screen">
+
+    <article class="parchment">
+      <!-- Corazón rojo oscuro con textura de huella digital arriba a la derecha -->
+      <svg class="fingerprint-heart" viewBox="0 0 120 120" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+        <defs>
+          <clipPath id="fp-heart-clip">
+            <path d="M60 102C56 102 18 74 18 42c0-16 12-27 26-27 9 0 14 5 16 11 2-6 7-11 16-11 14 0 26 11 26 27 0 32-38 60-42 60z"/>
+          </clipPath>
+        </defs>
+        <path d="M60 102C56 102 18 74 18 42c0-16 12-27 26-27 9 0 14 5 16 11 2-6 7-11 16-11 14 0 26 11 26 27 0 32-38 60-42 60z" fill="#7a121a"/>
+        <g clip-path="url(#fp-heart-clip)" stroke="#f5ecd7" stroke-linecap="round" opacity="0.68">
+          <ellipse cx="52" cy="54" rx="5" ry="8" stroke-width="1.8"/>
+          <ellipse cx="52" cy="54" rx="12" ry="16" stroke-width="1.6"/>
+          <ellipse cx="52" cy="54" rx="19" ry="24" stroke-width="1.6"/>
+          <ellipse cx="52" cy="54" rx="26" ry="32" stroke-width="1.6"/>
+          <ellipse cx="52" cy="54" rx="33" ry="40" stroke-width="1.5"/>
+          <ellipse cx="52" cy="54" rx="40" ry="48" stroke-width="1.5"/>
+        </g>
+      </svg>
+
+      <h2 class="letter-heading">Mi amor lindo</h2>
+
+      <p class="letter-text">
+        Mi amor lindo sé que hemos pasado por muchos momentos difíciles en estos tiempo que nuestra relación no está también pero quiero que sepas que te amo apesar de todas las dificultades te amo con toda mi alma eres el regalo que siempre soñé, eres mi otra mitad gracias por estar y por aguantarme tanto te amo con todo mi corazón y mi alma
+      </p>
+
+      <div class="letter-sign">
+        De:tú amor<span class="emoji">🩶</span>
+      </div>
+    </article>
+
+    <div class="screen3-actions">
+      <button type="button" class="btn-parchment" id="btn-back-2">Ver nuestra foto</button>
+      <button type="button" class="btn-outline-light" id="btn-back-start">Volver al inicio</button>
+    </div>
+
+  </section>
+
+  <script>
+    (function () {
+      const body = document.body;
+      const screens = {
+        1: document.getElementById('screen-1'),
+        2: document.getElementById('screen-2'),
+        3: document.getElementById('screen-3')
+      };
+
+      const envelopeBox = document.getElementById('envelope-box');
+      let isOpening = false;
+
+      function goToScreen(num) {
+        Object.keys(screens).forEach((key) => {
+          screens[key].classList.remove('active');
+        });
+
+        body.className = num === 3 ? 'theme-burgundy' : 'theme-gingham';
+        screens[num].classList.add('active');
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+      }
+
+      // Al tocar la carta cerrada se abre suavemente y pasa a la segunda pantalla
+      document.getElementById('open-envelope-btn').addEventListener('click', () => {
+        if (isOpening) return;
+        isOpening = true;
+        envelopeBox.classList.add('opening');
+
+        setTimeout(() => {
+          goToScreen(2);
+          setTimeout(() => {
+            envelopeBox.classList.remove('opening');
+            isOpening = false;
+          }, 300);
+        }, 620);
+      });
+
+      document.getElementById('btn-back-1').addEventListener('click', () => goToScreen(1));
+      document.getElementById('btn-to-3').addEventListener('click', () => goToScreen(3));
+      document.getElementById('btn-back-2').addEventListener('click', () => goToScreen(2));
+      document.getElementById('btn-back-start').addEventListener('click', () => goToScreen(1));
+
+      // Imagen de Snoopy: carga snoopy.jpg si está disponible junto al archivo
+      const snoopyImg = document.getElementById('snoopy-img');
+      const snoopySvg = document.getElementById('snoopy-svg');
+
+      snoopyImg.addEventListener('load', () => {
+        snoopyImg.style.display = 'block';
+        snoopySvg.style.display = 'none';
+      });
+      snoopyImg.addEventListener('error', () => {
+        snoopyImg.style.display = 'none';
+        snoopySvg.style.display = 'block';
+      });
+
+      // Foto de pareja: auto-carga nosotros.jpg o permite previsualizar directamente al tocar el marco
+      const photoInput = document.getElementById('photo-input');
+      const photoPreview = document.getElementById('photo-preview');
+      const photoPlaceholder = document.getElementById('photo-placeholder');
+
+      photoPreview.addEventListener('load', () => {
+        photoPreview.style.display = 'block';
+        photoPlaceholder.style.display = 'none';
+      });
+      photoPreview.addEventListener('error', () => {
+        photoPreview.style.display = 'none';
+        photoPlaceholder.style.display = 'flex';
+      });
+
+      photoInput.addEventListener('change', (e) => {
+        const file = e.target.files[0];
+        if (!file) return;
+        const reader = new FileReader();
+        reader.onload = (ev) => {
+          photoPreview.src = ev.target.result;
+          photoPreview.style.display = 'block';
+          photoPlaceholder.style.display = 'none';
+        };
+        reader.readAsDataURL(file);
+      });
+
+      // Reproductor minimalista "para ti": auto-carga cancion.mp3 o permite elegir archivo de audio
+      const audioPlayer = document.getElementById('audio-player');
+      const audioInput = document.getElementById('audio-input');
+      const playPauseBtn = document.getElementById('play-pause-btn');
+      const audioStatus = document.getElementById('audio-status');
+      const audioBtnLabel = document.getElementById('audio-btn-label');
+      const progressBar = document.getElementById('progress-bar');
+      const progressFill = document.getElementById('progress-fill');
+      const timeCurrent = document.getElementById('time-current');
+      const timeTotal = document.getElementById('time-total');
+
+      function formatTime(sec) {
+        if (!isFinite(sec) || sec < 0) return '0:00';
+        const m = Math.floor(sec / 60);
+        const s = Math.floor(sec % 60);
+        return m + ':' + (s < 10 ? '0' : '') + s;
+      }
+
+      audioPlayer.addEventListener('loadedmetadata', () => {
+        timeTotal.textContent = formatTime(audioPlayer.duration);
+        audioStatus.textContent = 'Lista para escuchar 🩶';
+        audioBtnLabel.textContent = '♪ Cambiar audio';
+      });
+
+      audioPlayer.addEventListener('timeupdate', () => {
+        if (!audioPlayer.duration) return;
+        const pct = (audioPlayer.currentTime / audioPlayer.duration) * 100;
+        progressFill.style.width = pct + '%';
+        timeCurrent.textContent = formatTime(audioPlayer.currentTime);
+      });
+
+      progressBar.addEventListener('click', (e) => {
+        if (!audioPlayer.duration) return;
+        const rect = progressBar.getBoundingClientRect();
+        const clickX = e.clientX - rect.left;
+        const ratio = Math.min(Math.max(clickX / rect.width, 0), 1);
+        audioPlayer.currentTime = ratio * audioPlayer.duration;
+      });
+
+      audioInput.addEventListener('change', (e) => {
+        const file = e.target.files[0];
+        if (!file) return;
+        const url = URL.createObjectURL(file);
+        audioPlayer.src = url;
+        audioStatus.textContent = 'Lista para escuchar 🩶';
+        audioBtnLabel.textContent = '♪ Cambiar audio';
+        audioPlayer.play().catch(() => {});
+      });
+
+      playPauseBtn.addEventListener('click', () => {
+        if (!audioPlayer.currentSrc) {
+          audioInput.click();
+          return;
+        }
+        if (audioPlayer.paused) {
+          audioPlayer.play().catch(() => {
+            audioInput.click();
+          });
+        } else {
+          audioPlayer.pause();
+        }
+      });
+
+      audioPlayer.addEventListener('play', () => {
+        playPauseBtn.textContent = '❚❚';
+        audioStatus.textContent = 'Reproduciendo...';
+      });
+
+      audioPlayer.addEventListener('pause', () => {
+        playPauseBtn.textContent = '▶';
+        audioStatus.textContent = 'En pausa';
+      });
+
+      audioPlayer.addEventListener('ended', () => {
+        playPauseBtn.textContent = '▶';
+        progressFill.style.width = '0%';
+        timeCurrent.textContent = '0:00';
+        audioStatus.textContent = 'Lista para escuchar 🩶';
+      });
+    })();
+  </script>
+</body>
+</html>
